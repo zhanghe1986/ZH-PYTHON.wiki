@@ -1,0 +1,8 @@
+1. 下载64-bit
+https://www.python.org/ftp/python/3.7.0/python-3.7.0a4-amd64.exe
+
+2. d:盘安装python后, 环境变量path增加配置:;D:\Python37;D:\Python37\Scripts
+
+3. 配置生效后, 可以进入d:\Python37 cmd输入:easy_install --version. 成功后, pip --trusted-host pypi.python.org  install flask 可用于安装flask.
+
+4. flask安装后, web并可以启动
