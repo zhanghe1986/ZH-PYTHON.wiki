@@ -1,0 +1,231 @@
+login.py
+
+from flask import Flask, request, render_template
+from casuserutil import Casuserutil
+from urlparameterhandleutil import Urlparameterhandleutil
+
+app = Flask(__name__)
+
+@app.route('/', methods=['GET'])
+def login():
+    return render_template('login.html')
+
+@app.route('/login', methods=['POST'])
+def handleLoginForm():
+    username = request.form['username']
+    password = request.form['password']
+    casuserutil = Casuserutil()
+    result = casuserutil.verify_login_user(username, password)
+    if result==0:
+        return render_template('index.html', username=username)
+    return render_template('login.html', message='Bad username or password', username=username)
+
+@app.route('/exit', methods=['GET'])
+def exit():
+    return render_template('login.html')
+	
+@app.route('/bubblesort', methods=['GET'])
+def bubbleSort():
+    parameters = request.query_string
+    urlparameterhandleutil = Urlparameterhandleutil()
+    beforeSortData = parameters
+    afterSortData = urlparameterhandleutil.analyze_url_paramters(beforeSortData.decode())
+    beforeSortData = afterSortData
+    return render_template('bubble-sort.html', beforeSortData=beforeSortData, afterSortData=afterSortData)
+
+if __name__ == '__main__':
+    app.run(host='10.10.163.15', port=5000)
+
+
+urlparameterhandleutil.py
+
+class Urlparameterhandleutil:
+
+    def analyze_url_paramters(self, urlParamters):
+        paramters = urlParamters.split('&')
+        for paramter in paramters:
+            paramterMap = paramter.split('=')
+            paramterValue = paramterMap[1]
+        return paramterValue
+        
+
+
+casuserutil.py
+
+class Casuserutil:
+
+    def verify_login_user(self, user_name, user_password):
+        if user_name=='admin' and user_password=='1':
+            return 0
+        return 1
+
+
+
+
+\templates
+login.html
+
+<html>
+<head>
+  <title>Please Sign In</title>
+</head>
+<body>
+  {% if message %}
+	<p style="color:red">{{ message }}</p>
+  {% endif %}
+  <form action="/login" method="post">
+    <legend>Please sign in:</legend>
+    <p><input name="username" placeholder="Username" value="{{ username }}"></p>
+    <p><input name="password" placeholder="Password" type="password"></p>
+    <p><button type="submit">Login</button></p>
+  </form>
+</body>
+</html>
+
+
+
+index.html
+
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>Welcome, {{ username }}</title>
+	
+	<style>
+		* {margin: 0;padding: 0}
+		#sort {width: 210px;margin: 100px auto;overflow: hidden;border: 1px solid #000;padding: 20px;position: relative}
+		#sort h4 {text-align: center;margin-bottom: 10px}
+		#sort .a1 {position: absolute;top: 20px;left: 20px;}
+		#sort .a2 {position: absolute;top: 20px;right: 20px;}
+		#sort .week {height: 30px;line-height: 20px;border-bottom: 1px solid #000;margin-bottom: 10px}
+		#sort .week li {float: left;width: 30px;height: 30px;text-align: center;list-style: none;}
+		#sort .dateList {overflow: hidden;clear: both}
+		#sort .dateList li {float: left;width: 30px;height: 30px;text-align: center;line-height: 30px;list-style: none;}
+		#sort .dateList .ccc {color: #ccc;}
+		#sort .dateList .red {background: #F90;color: #fff;}
+		#sort .dateList .sun {color: #f00;}
+	</style>
+
+	<script>
+		function bubbleSort() {
+		    var beforesorted = document.getElementById("beforesorteddata").value;
+			window.location.href="bubblesort?beforesorteddata="+beforesorted;
+		}
+		
+		function choiceSort() {
+			window.location.href="exit";
+		}
+		
+		function insertSort() {
+			window.location.href="exit";
+		}
+		
+		function shellSort() {
+			window.location.href="exit";
+		}
+		
+		function quickSort() {
+			window.location.href="exit";
+		}
+		
+		function heapSort() {
+			window.location.href="exit";
+		}
+		
+		function exit() {
+			window.location.href="exit";
+		}
+		
+	</script>
+</head>
+<body>
+	<div id="sort">
+		<h4>SORT ALGORITHM</h4>
+			<label class="control-label">Before Sort:</label>
+			<p><input type="text" name="beforesorteddata" style="width:200px"  id="beforesorteddata" value=""></p>
+			<label class="control-label">After Sort:</label>
+			<p><input type="text" name="aftersorteddata" style="width:200px"  id="aftersorteddata" value=""></p>
+			<p><a href="#" onclick="bubbleSort()">Bubble</a></p>
+			<p><a href="#" onclick="choiceSort()">Choice</a></p>
+			<p><a href="#" onclick="insertSort()">Insert</a></p>
+			<p><a href="#" onclick="shellSort()">Shell</a></p>
+			<p><a href="#" onclick="quickSort()">Quick</a></p>
+			<p><a href="#" onclick="heapSort()">Heap</a></p>
+			<p><input type="button" onclick="exit()" value="Exit"/></p>
+	</div>
+</body>
+</html>
+
+
+
+bubble-sort.html
+
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>Welcome, {{ username }}</title>
+	
+	<style>
+		* {margin: 0;padding: 0}
+		#sort {width: 210px;margin: 100px auto;overflow: hidden;border: 1px solid #000;padding: 20px;position: relative}
+		#sort h4 {text-align: center;margin-bottom: 10px}
+		#sort .a1 {position: absolute;top: 20px;left: 20px;}
+		#sort .a2 {position: absolute;top: 20px;right: 20px;}
+		#sort .week {height: 30px;line-height: 20px;border-bottom: 1px solid #000;margin-bottom: 10px}
+		#sort .week li {float: left;width: 30px;height: 30px;text-align: center;list-style: none;}
+		#sort .dateList {overflow: hidden;clear: both}
+		#sort .dateList li {float: left;width: 30px;height: 30px;text-align: center;line-height: 30px;list-style: none;}
+		#sort .dateList .ccc {color: #ccc;}
+		#sort .dateList .red {background: #F90;color: #fff;}
+		#sort .dateList .sun {color: #f00;}
+	</style>
+
+	<script>
+		function bubbleSort() {
+		    var beforesorted = document.getElementById("beforesorteddata").value;
+			window.location.href="bubblesort?beforesorteddata="+beforesorted;
+		}
+		
+		function choiceSort() {
+			window.location.href="exit";
+		}
+		
+		function insertSort() {
+			window.location.href="exit";
+		}
+		
+		function shellSort() {
+			window.location.href="exit";
+		}
+		
+		function quickSort() {
+			window.location.href="exit";
+		}
+		
+		function heapSort() {
+			window.location.href="exit";
+		}
+		
+		function exit() {
+			window.location.href="exit";
+		}
+		
+	</script>
+</head>
+<body>
+	<div id="sort">
+		<h4>SORT ALGORITHM</h4>
+			<label class="control-label">Before Sort:</label>
+			<p><input type="text" name="beforesorteddata" style="width:200px"  id="beforesorteddata" value="{{ beforeSortData }}"></p>
+			<label class="control-label">After Sort:</label>
+			<p><input type="text" name="aftersorteddata" style="width:200px"  id="aftersorteddata" value="{{ afterSortData }}"></p>
+			<p><a href="#" onclick="bubbleSort()">Bubble</a></p>
+			<p><a href="#" onclick="choiceSort()">Choice</a></p>
+			<p><a href="#" onclick="insertSort()">Insert</a></p>
+			<p><a href="#" onclick="shellSort()">Shell</a></p>
+			<p><a href="#" onclick="quickSort()">Quick</a></p>
+			<p><a href="#" onclick="heapSort()">Heap</a></p>
+			<p><input type="button" onclick="exit()" value="Exit"/></p>
+	</div>
+</body>
+</html>
