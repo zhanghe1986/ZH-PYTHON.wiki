@@ -2,8 +2,8 @@ source/
 Controller.py
 
 from flask import Flask, request, render_template
-from service.casuserutil import *
-from service.urlparameterhandleutil import *
+from service.Casuserutil import *
+from service.Urlparameterhandleutil import *
 
 app = Flask(__name__)
 
@@ -45,26 +45,29 @@ def bubbleSort():
     return render_template('bubble-sort.html', beforeSortData=beforeSortData, afterSortData=afterSortData)
 
 if __name__ == '__main__':
-    app.run(host='10.10.163.15', port=5000)
+    app.run(host='ip', port=5000)
 
 
-service/casuserutil.py
+service/Casuserutil.py
+import sys
+sys.path.append('../module')
+from module.Userinfo import *
+
+userInfo = Userinfo()
+
 class Casuserutil:
-
-    userName = ''
-    userPassword = ''
-	
+    
     def verify_login_user(self, user_name, user_password):
-        if user_name==self.userName and user_password==self.userPassword:
+        if user_name==userInfo.getUserName() and user_password==userInfo.getUserPassword():
             return 0
         return 1
 
     def save_user_info(self, user_name, user_password):
-        self.userName = user_name
-        self.userPassword = user_password
+        userInfo.setUserName(user_name)
+        userInfo.setUserPassword(user_password)
 
 
-service/urlparameterhandleutil.py
+service/Urlparameterhandleutil.py
 class Urlparameterhandleutil:
 
     def analyze_url_paramters(self, urlParamters):
@@ -73,7 +76,34 @@ class Urlparameterhandleutil:
             paramterMap = paramter.split('=')
             paramterValue = paramterMap[1]
         return paramterValue
-        
+       
+
+module/Userinfo.py
+class Userinfo:
+
+    userName = ''
+    userPassword = ''
+    userEmail = ''
+
+    def setUserName(self, user_name):
+        self.userName = user_name
+
+    def setUserPassword(self, user_password):
+        self.userPassword = user_password
+
+    def setUserEmail(self, user_email):
+        self.userEmail = user_email
+
+    def getUserName(self):
+        return self.userName
+
+    def getUserPassword(self):
+        return self.userPassword
+
+    def getUserEmail(self):
+        return self.userEmail
+
+
 
 templates/register.html
 <html>
