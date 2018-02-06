@@ -9,8 +9,5 @@ https://www.python.org/ftp/python/3.7.0/python-3.7.0a4-amd64.exe
 
 
 
-install tkinter
-1. D:\Python37下cmd输入python
->>> import _tkinter
->>> import tkinter
->>> tkinter._test()
+python 2.x 和 3.x版本
+Tkinter -> tkinter
