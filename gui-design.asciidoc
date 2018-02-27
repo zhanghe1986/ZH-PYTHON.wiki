@@ -1,0 +1,41 @@
+import os
+import time
+import psutil
+from tkinter import *
+
+class FilesDirector(object):
+    def __init__(self, initdir=None):
+        root = Tk()
+        self.label = Label(root, text='SECURER V1.0')
+        self.label.pack()
+
+        self.ls = Listbox(root, height=30, width=90)
+        
+        self.scrollbar = Scrollbar(root)
+        self.scrollbar.pack(side=RIGHT, fill=Y)
+
+        self.scrollbarHor = Scrollbar(root,orient=HORIZONTAL)
+        self.scrollbarHor.pack(side=BOTTOM,fill=X)
+        
+        self.ls['yscrollcommand'] = self.scrollbar.set
+        self.ls['xscrollcommand'] = self.scrollbarHor.set
+        
+        self.scrollbar['command'] = self.ls.yview
+        self.scrollbarHor['command'] = self.ls.xview
+        
+        self.ls.pack(side=LEFT)
+
+        for p in psutil.process_iter():
+            try:
+                processLine = " "+str(p.name())+"     "+str(p.pid)+"     "+str(p.status())+"     "+str(p.memory_percent())+"     "+str(p.cwd())
+                self.ls.insert(END, processLine)
+            except psutil.AccessDenied:
+                processLine = " "+str(p.name())+"     "+str(p.pid)+"     "+str(p.status())+"     "+str(p.memory_percent())
+                self.ls.insert(END, processLine)
+
+def main():
+    d = FilesDirector(os.curdir)
+    mainloop()
+
+if __name__ == '__main__':
+    main()
