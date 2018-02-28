@@ -1,0 +1,75 @@
+import os
+import time
+import psutil
+from tkinter import ttk
+from tkinter import *
+
+class Securer(object):
+    root = Tk()
+    root.title("SECURER V1.0")
+
+    tabControl = ttk.Notebook(root)
+
+    tabTask = ttk.Frame(tabControl)
+    tabControl.add(tabTask, text='Task             ')
+    tabControl.pack(expand=1, fill="both")
+
+    tabImportantService = ttk.Frame(tabControl)
+    tabControl.add(tabImportantService, text='Important Service')
+    tabControl.pack(expand=1, fill="both")
+    
+    def __init__(self):
+        self.taskTab()
+        self.importServiceTab()
+        
+    
+    def taskTab(self):
+        self.taskListBox = Listbox(self.tabTask, height=30, width=90)
+        
+        self.scrollbar = Scrollbar(self.tabTask)
+        self.scrollbar.pack(side=RIGHT, fill=Y)
+
+        self.scrollbarHor = Scrollbar(self.tabTask,orient=HORIZONTAL)
+        self.scrollbarHor.pack(side=BOTTOM,fill=X)
+        
+        self.taskListBox['yscrollcommand'] = self.scrollbar.set
+        self.taskListBox['xscrollcommand'] = self.scrollbarHor.set
+        
+        self.scrollbar['command'] = self.taskListBox.yview
+        self.scrollbarHor['command'] = self.taskListBox.xview
+        
+        self.taskListBox.pack(side=LEFT)
+        
+        self.taskTabDisplay()
+
+
+    def importServiceTab(self):
+        self.importServiceListBox = Listbox(self.tabImportantService, height=30, width=90)
+        self.importServiceListBox.pack(side=LEFT)
+        
+        self.importServiceTabDisplay()
+        
+        
+    def taskTabDisplay(self):
+        for p in psutil.process_iter():
+            try:
+                processLine = " "+str(p.name()).ljust(30)+str(p.pid).ljust(20)+str(p.status()).ljust(20)+str(p.memory_percent()).ljust(30)+str(p.cwd())
+                self.taskListBox.insert(END, processLine)
+            except psutil.AccessDenied:
+                processLine = " "+str(p.name()).ljust(30)+str(p.pid).ljust(20)+str(p.status()).ljust(20)+str(p.memory_percent())
+                self.taskListBox.insert(END, processLine)
+                
+
+    def importServiceTabDisplay(self):
+        self.importServiceListBox.insert(END, " apache")
+        self.importServiceListBox.insert(END, " Redis")
+        self.importServiceListBox.insert(END, " Tomcat-lite")
+
+
+def main():
+    d = Securer()
+    mainloop()
+    
+
+if __name__ == '__main__':
+    main()
