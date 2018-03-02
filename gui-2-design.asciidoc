@@ -11,7 +11,7 @@ class Securer(object):
     tabControl = ttk.Notebook(root)
 
     tabTask = ttk.Frame(tabControl)
-    tabControl.add(tabTask, text='Task             ')
+    tabControl.add(tabTask, text='Task         ')
     tabControl.pack(expand=1, fill="both")
 
     tabImportantService = ttk.Frame(tabControl)
@@ -45,8 +45,14 @@ class Securer(object):
 
     def importServiceTab(self):
         self.importServiceListBox = Listbox(self.tabImportantService, height=30, width=90)
-        self.importServiceListBox.pack(side=LEFT)
-        
+        self.importServiceListBox.grid(row=0, column=0)
+
+        button1 = Button(self.tabImportantService, text="Reflesh", height=1, width=7, command=self.reflesh)
+        button1.grid(row=2, column=0, rowspan=1, ipady=1, sticky=W)
+
+        button2 = Button(self.tabImportantService, text="Delete", height=1, width=7, command=self.deleteService)
+        button2.grid(row=2, column=0, rowspan=1, ipady=1, sticky=E)
+                        
         self.importServiceTabDisplay()
         
         
@@ -66,10 +72,23 @@ class Securer(object):
         self.importServiceListBox.insert(END, " Tomcat-lite")
 
 
-def main():
-    d = Securer()
-    mainloop()
+    def deleteService(self):
+        self.importServiceListBox.delete(0, END)
+        self.importServiceListBox.insert(END, " apache")
+        self.importServiceListBox.insert(END, " Redis")
+
+
+    def reflesh(self):
+        self.importServiceListBox.delete(0, END)
+        self.importServiceListBox.insert(END, " apache")
+        self.importServiceListBox.insert(END, " Redis")
+        self.importServiceListBox.insert(END, " Tomcat-lite")
+
+
+    def run(self):
+        self.root.mainloop()
     
 
 if __name__ == '__main__':
-    main()
+    securer = Securer()
+    securer.run()
