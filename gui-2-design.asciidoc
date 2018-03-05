@@ -3,6 +3,7 @@ import time
 import psutil
 from tkinter import ttk
 from tkinter import *
+from tkinter.filedialog import askdirectory
 
 class Securer(object):
     root = Tk()
@@ -44,14 +45,19 @@ class Securer(object):
 
 
     def importServiceTab(self):
-        self.importServiceListBox = Listbox(self.tabImportantService, height=30, width=90)
-        self.importServiceListBox.grid(row=0, column=0)
+        self.importServiceListBox = Listbox(self.tabImportantService, height=27, width=90)
+        self.importServiceListBox.grid(row=0, column=0, padx=5, pady=5, sticky=W)
+
+        self.selectedFilePath = StringVar()
+        self.selectedFileLabel = Label(self.tabImportantService, text="Target Path:")
+        self.selectedFileLabel.grid(row=1, column=0, ipady=1, padx=5, pady=5, sticky=W)
+        self.selectedFileEntry = Entry(self.tabImportantService, textvariable=self.selectedFilePath)
+        self.selectedFileEntry.grid(row=1, column=0, ipady=5, ipadx=160, padx=5, pady=5, sticky=S)
+        self.selectedFileButton = Button(self.tabImportantService, text="Path", command=self.selectFilePath)
+        self.selectedFileButton.grid(row=1, column=0, ipady=1, ipadx=15, padx=5, pady=5, sticky=E)
 
         button1 = Button(self.tabImportantService, text="Reflesh", height=1, width=7, command=self.reflesh)
-        button1.grid(row=2, column=0, rowspan=1, ipady=1, sticky=W)
-
-        button2 = Button(self.tabImportantService, text="Delete", height=1, width=7, command=self.deleteService)
-        button2.grid(row=2, column=0, rowspan=1, ipady=1, sticky=E)
+        button1.grid(row=2, column=0, rowspan=1, ipadx=7, padx=5, pady=5, sticky=E)
                         
         self.importServiceTabDisplay()
         
@@ -69,20 +75,35 @@ class Securer(object):
     def importServiceTabDisplay(self):
         self.importServiceListBox.insert(END, " apache")
         self.importServiceListBox.insert(END, " Redis")
-        self.importServiceListBox.insert(END, " Tomcat-lite")
-
-
-    def deleteService(self):
-        self.importServiceListBox.delete(0, END)
-        self.importServiceListBox.insert(END, " apache")
-        self.importServiceListBox.insert(END, " Redis")
 
 
     def reflesh(self):
         self.importServiceListBox.delete(0, END)
-        self.importServiceListBox.insert(END, " apache")
-        self.importServiceListBox.insert(END, " Redis")
-        self.importServiceListBox.insert(END, " Tomcat-lite")
+        for p in psutil.process_iter():
+            try:
+                processLine = " "+str(p.name()).ljust(30)+str(p.pid).ljust(20)+str(p.status()).ljust(20)+str(p.memory_percent()).ljust(30)+str(p.cwd())
+                self.importServiceListBox.insert(END, processLine)
+            except psutil.AccessDenied:
+                processLine = " "+str(p.name()).ljust(30)+str(p.pid).ljust(20)+str(p.status()).ljust(20)+str(p.memory_percent())
+                self.importServiceListBox.insert(END, processLine)
+
+
+    def selectFilePath(self):
+        path = askdirectory()
+        self.selectedFilePath.set(path)
+
+
+    def start_element(self, name, attrs):
+        print('sax:start_element: %s, attrs: %s' % (name, str(attrs)))
+
+
+    def end_element(self, name):
+        print('sax:end_element: %s' % name)
+        
+
+    def char_data(self, text):
+        print('sax:char_data: %s' % text)
+
 
 
     def run(self):
