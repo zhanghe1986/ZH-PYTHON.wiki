@@ -4,6 +4,7 @@ import psutil
 from tkinter import ttk
 from tkinter import *
 from tkinter.filedialog import askdirectory
+from xml2json import *
 
 class Securer(object):
     root = Tk()
@@ -78,32 +79,41 @@ class Securer(object):
 
 
     def reflesh(self):
+        xml = """
+            <student>
+                <stid>10213</stid>
+                <info>
+                    <name>name</name>
+                    <mail>xxx@xxx.com</mail>
+                    <sex>male</sex>
+                </info>
+                <course>
+                    <name>math</name>
+                    <age>90</age>
+                </course>
+                <course>
+                    <name>english</name>
+                    <age>88</age>
+                </course>
+            </student>
+            """
+        xml = xml.replace(' ', '')
+        xml2json = Xml2Json(xml)
+        result = xml2json.result
+        result = json.dumps(result)
         self.importServiceListBox.delete(0, END)
-        for p in psutil.process_iter():
-            try:
-                processLine = " "+str(p.name()).ljust(30)+str(p.pid).ljust(20)+str(p.status()).ljust(20)+str(p.memory_percent()).ljust(30)+str(p.cwd())
-                self.importServiceListBox.insert(END, processLine)
-            except psutil.AccessDenied:
-                processLine = " "+str(p.name()).ljust(30)+str(p.pid).ljust(20)+str(p.status()).ljust(20)+str(p.memory_percent())
-                self.importServiceListBox.insert(END, processLine)
-
+        self.importServiceListBox.insert(END, "XML data:")
+        self.importServiceListBox.insert(END, xml)
+        self.importServiceListBox.insert(END, "")
+        self.importServiceListBox.insert(END, "")
+        self.importServiceListBox.insert(END, "")
+        self.importServiceListBox.insert(END, "JSON data:")
+        self.importServiceListBox.insert(END, result)
+        
 
     def selectFilePath(self):
         path = askdirectory()
         self.selectedFilePath.set(path)
-
-
-    def start_element(self, name, attrs):
-        print('sax:start_element: %s, attrs: %s' % (name, str(attrs)))
-
-
-    def end_element(self, name):
-        print('sax:end_element: %s' % name)
-        
-
-    def char_data(self, text):
-        print('sax:char_data: %s' % text)
-
 
 
     def run(self):
