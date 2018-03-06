@@ -60,29 +60,3 @@ class Xml2Json:
 
     def data(self, data):
         self._data = data
-
-if __name__ == '__main__':
-    xml = """
-<student>
-    <stid>10213</stid>
-    <info>
-        <name>name</name>
-        <mail>xxx@xxx.com</mail>
-        <sex>male</sex>
-    </info>
-    <course>
-        <name>math</name>
-        <age>90</age>
-    </course>
-    <course>
-        <name>english</name>
-        <age>88</age>
-    </course>
-</student>
-"""
-result = Xml2Json(xml).result;
-print(result)
-print("*" * 80)
-print(result['student']['stid'])
-print("*" * 80)
-print(json.dumps(result))
